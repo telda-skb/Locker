@@ -28,7 +28,9 @@
             border-radius: 4px;
         }
 
-        /* HEADER TELKOM */
+        /* ==============================
+           HEADER TELKOM
+        ============================== */
         .header-surat {
             position: relative;
             display: flex;
@@ -59,7 +61,6 @@
             font-weight: normal;
         }
 
-        /* LOGO TELKOM SEBELAH KANAN */
         .logo-telkom {
             position: absolute;
             right: 5px;
@@ -70,27 +71,45 @@
             object-fit: contain;
         }
 
-        /* INFORMASI SURAT */
+        /* ==============================
+           INFORMASI SURAT
+        ============================== */
         .table-info {
             width: 100%;
+            table-layout: fixed;
             border-collapse: collapse;
             margin-bottom: 15px;
             font-size: 13px;
         }
 
         .table-info td {
-            padding: 4px 6px;
+            padding: 5px 5px;
             vertical-align: top;
+            line-height: 1.4;
         }
 
         .table-info td.label {
-            width: 32%;
             font-weight: bold;
+            overflow-wrap: break-word;
         }
 
-        /* TABEL DISPOSISI */
+        .table-info td.separator {
+            text-align: center;
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        .table-info td.value {
+            overflow-wrap: anywhere;
+            word-break: normal;
+        }
+
+        /* ==============================
+           TABEL DISPOSISI
+        ============================== */
         .table-grid {
             width: 100%;
+            table-layout: fixed;
             border-collapse: collapse;
             margin-top: 10px;
             font-size: 12px;
@@ -98,26 +117,37 @@
 
         .table-grid th,
         .table-grid td {
+            width: 50%;
             border: 1px solid #000;
-            padding: 8px 10px;
+            padding: 9px 10px;
             vertical-align: top;
+            overflow-wrap: anywhere;
         }
 
         .table-grid th {
+            width: 50%;
+            height: 32px;
             background-color: #f2f2f2;
             text-align: center;
             text-transform: uppercase;
             font-size: 11px;
+            vertical-align: middle;
         }
 
-        .content-cell {
+        /* Area isi disposisi sama tinggi */
+        .table-grid .content-cell {
+            width: 50%;
             height: 120px;
+            line-height: 1.5;
         }
 
+        /* Isi disposisi */
         .disposisi-item {
             margin-bottom: 8px;
             padding-bottom: 6px;
-            border-bottom: 1px dashed #e2e8f0;
+            border-bottom: 1px dashed #ddd;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
         }
 
         .disposisi-item:last-child {
@@ -126,11 +156,23 @@
             padding-bottom: 0;
         }
 
-        .box-paraf {
-            height: 60px;
+        /* Baris paraf */
+        .table-grid .label-paraf {
+            width: 50%;
+            height: 32px;
+            text-align: center;
+            vertical-align: middle;
+            font-weight: bold;
         }
 
-        /* TOMBOL CETAK */
+        .table-grid .box-paraf {
+            width: 50%;
+            height: 65px;
+        }
+
+        /* ==============================
+           TOMBOL CETAK
+        ============================== */
         .btn-print {
             text-align: center;
             margin-top: 20px;
@@ -152,8 +194,49 @@
             background-color: #1d4ed8;
         }
 
-        /* PENGATURAN CETAK */
+        /* ==============================
+           RESPONSIVE
+        ============================== */
+        @media screen and (max-width: 600px) {
+            .page-container {
+                padding: 20px 15px;
+            }
+
+            .table-info {
+                font-size: 11px;
+            }
+
+            .table-info td {
+                padding: 5px 3px;
+            }
+
+            .table-grid {
+                font-size: 11px;
+            }
+
+            .table-grid th {
+                font-size: 10px;
+            }
+
+            .header-surat h2 {
+                font-size: 14px;
+            }
+
+            .header-surat h3 {
+                font-size: 11px;
+            }
+
+            .logo-telkom {
+                width: 42px;
+                height: 32px;
+            }
+        }
+
+        /* ==============================
+           PENGATURAN CETAK
+        ============================== */
         @media print {
+
             @page {
                 margin: 10mm;
             }
@@ -164,17 +247,20 @@
             }
 
             .page-container {
+                width: 100%;
                 max-width: 100%;
+                margin: 0;
+                padding: 10px;
                 box-shadow: none;
                 border-radius: 0;
-                padding: 10px;
             }
 
             .btn-print {
                 display: none;
             }
 
-            .header-surat {
+            .header-surat,
+            .table-grid th {
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
@@ -182,6 +268,10 @@
             .logo-telkom {
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
+            }
+
+            .table-grid {
+                page-break-inside: avoid;
             }
         }
     </style>
@@ -218,56 +308,96 @@
                 ?? $suratMasuk->nama_instansi
                 ?? $suratMasuk->pengirim
                 ?? '-';
+
+            $listDispo = $suratMasuk->disposisi
+                ?? $suratMasuk->disposisis
+                ?? collect();
         @endphp
 
         <table class="table-info">
+
+            <colgroup>
+                <col style="width: 22%;">
+                <col style="width: 2%;">
+                <col style="width: 28%;">
+                <col style="width: 22%;">
+                <col style="width: 2%;">
+                <col style="width: 24%;">
+            </colgroup>
+
+            <!-- NOMOR AGENDA DAN TANGGAL DITERIMA -->
             <tr>
                 <td class="label">Nomor Agenda</td>
-                <td>: {{ $suratMasuk->nomor_agenda ?? $suratMasuk->no_agenda ?? '-' }}</td>
+                <td class="separator">:</td>
+                <td class="value">
+                    {{ $suratMasuk->nomor_agenda ?? $suratMasuk->no_agenda ?? '-' }}
+                </td>
 
                 <td class="label">Tanggal Diterima</td>
-                <td>: {{ $tglDiterima ? \Carbon\Carbon::parse($tglDiterima)->format('d-m-Y') : '-' }}</td>
-            </tr>
-
-            <tr>
-                <td class="label">Nomor Surat</td>
-                <td>: {{ $suratMasuk->nomor_surat ?? $suratMasuk->no_surat ?? '-' }}</td>
-
-                <td class="label">Sifat Surat</td>
-                <td>:
-                    <span style="font-weight: bold; text-transform: uppercase;">
-                        {{ $suratMasuk->sifat ?? 'Biasa' }}
-                    </span>
+                <td class="separator">:</td>
+                <td class="value">
+                    {{ $tglDiterima ? \Carbon\Carbon::parse($tglDiterima)->format('d-m-Y') : '-' }}
                 </td>
             </tr>
 
+            <!-- NOMOR SURAT DAN SIFAT SURAT -->
+            <tr>
+                <td class="label">Nomor Surat</td>
+                <td class="separator">:</td>
+                <td class="value">
+                    {{ $suratMasuk->nomor_surat ?? $suratMasuk->no_surat ?? '-' }}
+                </td>
+
+                <td class="label">Sifat Surat</td>
+                <td class="separator">:</td>
+                <td class="value">
+                    <strong style="text-transform: uppercase;">
+                        {{ $suratMasuk->sifat ?? 'Biasa' }}
+                    </strong>
+                </td>
+            </tr>
+
+            <!-- ASAL INSTANSI -->
             <tr>
                 <td class="label">Asal Instansi / Pengirim</td>
-                <td colspan="3">: {{ $namaInstansi }}</td>
+                <td class="separator">:</td>
+                <td class="value" colspan="4">
+                    {{ $namaInstansi }}
+                </td>
             </tr>
 
+            <!-- PERIHAL -->
             <tr>
                 <td class="label">Perihal</td>
-                <td colspan="3">: <strong>{{ $suratMasuk->perihal ?? '-' }}</strong></td>
+                <td class="separator">:</td>
+                <td class="value" colspan="4">
+                    <strong>
+                        {{ $suratMasuk->perihal ?? '-' }}
+                    </strong>
+                </td>
             </tr>
+
         </table>
 
-        <!-- KOTAK ISI DISPOSISI -->
+        <!-- TABEL DISPOSISI -->
         <table class="table-grid">
 
+            <colgroup>
+                <col style="width: 50%;">
+                <col style="width: 50%;">
+            </colgroup>
+
+            <!-- JUDUL KOLOM -->
             <tr>
-                <th style="width: 50%;">Diteruskan Kepada Yth:</th>
-                <th style="width: 50%;">Dengan Hormat Catatan / Instruksi:</th>
+                <th>Diteruskan Kepada Yth:</th>
+                <th>Dengan Hormat Catatan / Instruksi:</th>
             </tr>
 
+            <!-- ISI DISPOSISI -->
             <tr>
-                <td class="content-cell">
 
-                    @php
-                        $listDispo = $suratMasuk->disposisi
-                            ?? $suratMasuk->disposisis
-                            ?? collect();
-                    @endphp
+                <!-- KOLOM TUJUAN -->
+                <td class="content-cell">
 
                     @if($listDispo->count() > 0)
 
@@ -279,16 +409,11 @@
                             </div>
                         @endforeach
 
-                    @else
-
-                        <div style="color: #666; font-style: italic;">
-                            ( Belum ada disposisi tercatat )
-                        </div>
-
                     @endif
 
                 </td>
 
+                <!-- KOLOM CATATAN -->
                 <td class="content-cell">
 
                     @if($listDispo->count() > 0)
@@ -299,28 +424,24 @@
                             </div>
                         @endforeach
 
-                    @else
-
-                        <div style="color: #666; font-style: italic;">
-                            -
-                        </div>
-
                     @endif
 
                 </td>
+
             </tr>
 
-            <!-- BARIS PENANDATANGAN -->
+            <!-- LABEL PARAF -->
             <tr>
-                <td style="text-align: center; font-weight: bold;">
+                <td class="label-paraf">
                     Paraf Pimpinan
                 </td>
 
-                <td style="text-align: center; font-weight: bold;">
+                <td class="label-paraf">
                     Tanggal / Tanda Tangan
                 </td>
             </tr>
 
+            <!-- KOTAK TANDA TANGAN -->
             <tr>
                 <td class="box-paraf"></td>
                 <td class="box-paraf"></td>
