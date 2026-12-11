@@ -285,7 +285,7 @@
         <div class="header-surat">
 
             <div class="header-judul">
-                <h2>TELKOM WITEL SUKABUMI</h2>
+                <h2>PT. TELKOM DAERAH SUKABUMI</h2>
                 <h3>LEMBAR DISPOSISI SURAT MASUK</h3>
             </div>
 
@@ -437,7 +437,7 @@
                 </td>
 
                 <td class="label-paraf">
-                    Tanggal / Tanda Tangan
+                    Hari, Tanggal
                 </td>
             </tr>
 
